@@ -6,26 +6,47 @@ public class Tile {
 	private int row;
 	private int col;
 	private boolean hasMine;
-	private boolean isRevealed;
+	private boolean revealed;
 	private int adjacentMines;
+	private boolean flagged;
 
 	//Default Constructor
 	public Tile(int row, int col) {
 		this.row = row;
 		this.col = col;
 	}
+
+	/**
+	 * Method for returning value of revealed field
+	 * @return boolean
+	 */
+	public boolean isRevealed() {
+		return this.revealed;
+	}
 	
 	/**
 	 * Method for revealing a tile on GameBoard
 	 * @return void
 	 */
-	public void reveal() {}
+	public void setRevealed(boolean b) {
+		this.revealed = b;
+	}
+
+	/**
+	 * Method for returning value of flagged variable
+	 * @return boolean
+	 */
+	public boolean isFlagged() {
+		return this.flagged;
+	}
 
 	/**
 	 * Method for toggling whether or not Tile has a flag
 	 * @return void
 	 */
-	public void setFlag() {}
+	public void setFlag(boolean b) {
+		this.flagged = b;
+	}
 
 	/**
 	 * Method for getting Row number

@@ -10,13 +10,18 @@ public class GameBoard {
 	private boolean gameOver;
 	private int flagsPlaced;
 
-	//Default Constructor implied
+	public GameBoard() {
+		initializeBoard();
+		placeMines();
+		setCountAdjacentMines();
+	}
 	
 	/**
 	 * Initializes Game Board
 	 * @return void
 	 */
-	public void initalizeBoard() {
+	public void initializeBoard() {
+		//loop through grid array to initialize each Tile, so we can access its own functionality for easier management
 		for(int r = 0; r < this.ROWS; r++) {
 			for(int c = 0; c < this.COLS; c++) {
 				grid[r][c] = new Tile(r, c);
@@ -41,36 +46,117 @@ public class GameBoard {
 	}
 
 	/**
-	 * Method for revealing tiles when player clicks a tile
+	 * Method for revealing tile when player clicks a tile
 	 * @return void
 	 */
-	public void revealTiles() {}
+	public void revealTile(int row, int col) {
+		//Checks for bounds, revealed status, and flagged status
+		if(!isValid(row, col) || grid[row][col].isRevealed() || grid[row][col].isFlagged()) {
+			return;
+		}
+		//gameOver if mine
+		if(grid[row][col].isHasMine()) {
+			this.gameOver = true;
+			return;
+		}
+		grid[row][col].setRevealed(true);	//If the above are not true
+
+		//if adjacentMines is not zero, do not reveal any other tiles
+		if(grid[row][col].getAdjacentMines() > 0) {
+			return;
+		}
+
+		//Now for the iterations to reveal all adjacent empty tiles
+		for(int r = 0; r < 2; r++) {
+			for(int c = 0; c < 2; c++) {
+				if(r == 0 && c == 0) {	//This specifies current tile
+					continue;
+				}
+				revealTile(r, c);
+			}
+		}
+	}
+
+	/**
+	 * Method for checking if a tile is within bounds to avoid ArrayIndexOutOfBoundsException
+	 * @return boolean
+	 */
+	public boolean isValid(int row, int col) {
+		return row >= 0 && row < ROWS && col >=0 && col < COLS;
+	}
 
 	/**
 	 * Method for placing a flag when user left-clicks a tile
 	 * @return void
 	 */
-	public void placeFlag() {}
+	public void placeFlag(int row, int col) {
+		//takes parameters to specify tile, sets tile's own flagged field as true, and updates flagsPlaced
+		grid[row][col].setFlag(true);
+		flagsPlaced++;
+	}
 
 	/**
 	 * Method for couting adjacent mines for displaying number for player
 	 * @return void
 	 */
 	public void countAdjacentMines(int row, int col) {
+		//set a counter, iterate through each grid IVO the tile specified in the parameters. count++ if isHasMine is true.
 		int count = 0;
 		for(int i = -1; i < 2; i++) {
 			for (int j = -1; j < 2; j++) {
+				if(i == 0 && j == 0) {
+					continue;
+				}
 				if(grid[i][j].isHasMine()) {
 					count++;
 				}
 			}
 		}
+		//utilize the tile's own functionality to set count of surrounding mines in order to be used for generating visual number hints for player
 		grid[row][col].setAdjacentMines(count);
 	}
 
 	/**
-	 * Method for checking if the player has won or not
+	 * Method for setting adjacentMines fields for all Tiles in GameBoard for simpler code
 	 * @return void
 	 */
-	public void validateWin() {}
+	public void setCountAdjacentMines() {
+		for(int r = 0; r < ROWS; r++) {
+			for(int c = 0; c < COLS; c++) {
+				countAdjacentMines(r, c);
+			}
+		}
+	}
+
+	/**
+	 * Method for checking if the player has won or not
+	 * @return boolean
+	 */
+	public boolean validateWin() {
+		//new variable to track flagged mines; iterate through array and check to see if a tile is mined, and if so, is flagged. flaggedMines++ if true.
+		int flaggedMines = 0;
+		for(int r = 0; r < ROWS; r++) {
+			for(int c = 0; c < COLS; c++) {
+				if(grid[r][c].isHasMine()) {
+					if(grid[r][c].isFlagged()) {
+						flaggedMines++;
+					}
+				}
+			}
+		}
+
+		//return true for validateWin() if the total number of flagged AND mined tiles equals flagsPlaced.
+		if(flaggedMines == flagsPlaced) {
+			return true;
+		}
+		return false;
+	}
+
+	/**
+	 * Method to return value of gameOver
+	 * @return boolean
+	 */
+	public boolean getGameOver() {
+		return this.gameOver;
+	}
 }
