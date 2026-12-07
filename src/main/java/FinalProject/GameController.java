@@ -6,13 +6,15 @@ import javafx.scene.control.Label;
 public class GameController {
 	
 	//fields
-	private GameBoard board;
+	private GameBoard gameBoard;
 	private GridPane gridPane;
 	private Label timerLabel;
 	private Label mineCountLabel;
 	private TileView[][] tileView;
 
-	//Default Constructor implied
+	public GameController(GameBoard gameBoard) {
+		this.gameBoard = gameBoard;
+	}
 	
 	/**
 	 * Method for event handling player clicks
