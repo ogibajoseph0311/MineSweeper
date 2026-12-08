@@ -14,13 +14,25 @@ public class GameController {
 
 	public GameController(GameBoard gameBoard) {
 		this.gameBoard = gameBoard;
+		gridPane = new GridPane();
+		int rows = gameBoard.getRows();
+		int cols = gameBoard.getCols();
+		tileView = new TileView[rows][cols];
+		for(int r = 0; r < rows; r++) {
+			for(int c = 0; c < cols; c++) {
+				tileView[r][c] = new TileView(r, c);
+				gridPane.getChildren().add(tileView[r][c]);
+			}
+		}
 	}
 	
 	/**
 	 * Method for event handling player clicks
 	 * @return void
 	 */
-	public void handleTileClick() {}
+	public void handleTileClick(int row, int col) {
+		gameBoard.revealTile(row, col);
+	}
 
 	/**
 	 * Method for updating the GUI
@@ -33,4 +45,8 @@ public class GameController {
 	 * @return void
 	 */
 	public void reset() {}
+
+	public GridPane getGridPane() {
+		return this.gridPane;
+	}
 }

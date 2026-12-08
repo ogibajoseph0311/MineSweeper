@@ -35,8 +35,8 @@ public class GameBoard {
 	 */
 	public void placeMines() {
 		for(int i = 0; i < MINE_COUNT; i++) {
-			int r1 = (int) (Math.random() * 10);
-			int r2 = (int) (Math.random() * 10);
+			int r1 = (int) (Math.random() * 9);
+			int r2 = (int) (Math.random() * 9);
 			if(grid[r1][r2].isHasMine()) {
 				continue;
 			} else {
@@ -67,12 +67,12 @@ public class GameBoard {
 		}
 
 		//Now for the iterations to reveal all adjacent empty tiles
-		for(int r = 0; r < 2; r++) {
-			for(int c = 0; c < 2; c++) {
+		for(int r = -1; r < 2; r++) {
+			for(int c = -1; c < 2; c++) {
 				if(r == 0 && c == 0) {	//This specifies current tile
 					continue;
 				}
-				revealTile(r, c);
+				revealTile(row + r, col + c);
 			}
 		}
 	}
@@ -107,8 +107,10 @@ public class GameBoard {
 				if(i == 0 && j == 0) {
 					continue;
 				}
-				if(grid[i][j].isHasMine()) {
-					count++;
+				if(isValid(row + i, col + j)) {
+					if(grid[row + i][col + j].isHasMine()) {
+						count++;
+					}
 				}
 			}
 		}
@@ -159,4 +161,16 @@ public class GameBoard {
 	public boolean getGameOver() {
 		return this.gameOver;
 	}
+
+	/**
+	 * Getter method for rows field
+	 * @return int
+	 */
+	public int getRows() { return this.ROWS; }
+
+	/**
+	 * Getter method for cols field
+	 * @return int
+	 */
+	public int getCols() { return this.COLS; }
 }

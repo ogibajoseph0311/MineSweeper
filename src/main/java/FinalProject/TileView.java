@@ -1,6 +1,6 @@
 package FinalProject;
 
-import javafx.scene.layout.StackPane;
+import javafx.scene.shape.Rectangle;
 import javafx.scene.image.*;
 import javafx.scene.text.Text;
 import javafx.scene.control.Button;
@@ -13,10 +13,10 @@ import javafx.geometry.Insets;
 public class TileView extends Button {
 	
 	//fields
-	private StackPane background;
+	private Rectangle background;
 	private Text adjacentMines;
 	private ImageView flagIcon;
-	private final Image image = new Image("https://openmoji.org/data/color/svg/1F6A9.svg");
+	private final Image IMAGE = new Image(getClass().getResourceAsStream("/images/flag.svg"));
 	private BackgroundFill bgFill = new BackgroundFill(Color.GREY, new CornerRadii(0), new Insets(0));
 	private int row;
 	private int col;
@@ -25,10 +25,12 @@ public class TileView extends Button {
 		this.row = row;
 		this.col = col;
 
-		background = new StackPane();
-		flagIcon = new ImageView(image);
+		background = new Rectangle();
+		flagIcon = new ImageView(IMAGE);
 
-		background.setBackground(new Background(bgFill));
+		background.setFill(Color.GREY);
+		background.setStroke(Color.DARKSLATEGRAY);
+		background.setStrokeWidth(2);
 	}
 	
 	/**
@@ -44,4 +46,16 @@ public class TileView extends Button {
 	public void setAdjacentMines(String text) {
 		this.adjacentMines = new Text(text);
 	}
+
+	/**
+	 * Getter method for row field
+	 * @return int
+	 */
+	public int getRow() { return this.row; }
+
+	/**
+	 * Getter method for col field
+	 * @return int
+	 */
+	public int getCol() { return this.col; }
 }
