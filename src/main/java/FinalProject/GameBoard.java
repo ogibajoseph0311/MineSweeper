@@ -131,6 +131,14 @@ public class GameBoard {
 	}
 
 	/**
+	 * Method for GameController to be able to access adjacentMines field of Tile via GameBoard
+	 * @return int
+	 */
+	public int getAdjacentMines(int row, int col) {
+		return grid[row][col].getAdjacentMines();
+	}
+
+	/**
 	 * Method for checking if the player has won or not
 	 * @return boolean
 	 */

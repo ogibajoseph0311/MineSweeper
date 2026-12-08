@@ -21,7 +21,9 @@ public class GameController {
 		for(int r = 0; r < rows; r++) {
 			for(int c = 0; c < cols; c++) {
 				tileView[r][c] = new TileView(r, c);
-				gridPane.getChildren().add(tileView[r][c]);
+				gridPane.add(tileView[r][c], c, r);
+				tileView[r][c].prefWidthProperty().bind(gridPane.widthProperty().divide(cols));
+				tileView[r][c].prefHeightProperty().bind(gridPane.heightProperty().divide(rows));
 			}
 		}
 	}
@@ -31,7 +33,14 @@ public class GameController {
 	 * @return void
 	 */
 	public void handleTileClick(int row, int col) {
+		//first, update the gameboard itself
 		gameBoard.revealTile(row, col);
+		
+		//then, update the tileview GUI
+		tileView[row][col].setStyle("-fx-background-color: #6D6D6D; -fx-border-color: #6D6D6D; -fx-border-width: 2px;");
+		if(gameBoard.getAdjacentMines(row, col) > 0) {
+			tileView[row][col].setAdjacentMines(gameBoard.getAdjacentMines(row, col));
+		}
 	}
 
 	/**
