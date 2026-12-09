@@ -5,11 +5,14 @@ public class GameBoard {
 	//Fields
 	private final int ROWS = 9;
 	private final int COLS = 9;
+	private final int TOTAL_TILES = ROWS * COLS;
 	private final int MINE_COUNT = 10;	//constant MINE_COUNT for set number of mines placed on the gameboard
 	private Tile[][] grid = new Tile[this.ROWS][this.COLS];	//board is generated using Tile objects from Tile.java
 	private boolean gameOver;
 	private int flagsPlaced;
+	private int numberRevealed;
 
+	//Default constructor, inits board, places mines, sets counts for all Tiles
 	public GameBoard() {
 		initializeBoard();
 		placeMines();
@@ -147,16 +150,22 @@ public class GameBoard {
 		int flaggedMines = 0;
 		for(int r = 0; r < ROWS; r++) {
 			for(int c = 0; c < COLS; c++) {
-				if(grid[r][c].isHasMine()) {
-					if(grid[r][c].isFlagged()) {
+				if(this.grid[r][c].isHasMine()) {
+					if(this.grid[r][c].isFlagged()) {
 						flaggedMines++;
 					}
 				}
 			}
 		}
-
-		//return true for validateWin() if the total number of flagged AND mined tiles equals flagsPlaced.
-		if(flaggedMines == flagsPlaced) {
+		
+		//Now, obtain total number of revealed tiles
+		for(int r = 0; r < ROWS; r++) {
+			for(int c = 0; c < COLS; c++) {
+				if(this.grid[r][c].isRevealed()) { this.numberRevealed++; }
+			}
+		}
+		//return true for validateWin() if the total number of flagged + mined tiles equals flagsPlaced, AND total flaggedMines + numberRevelealed tiles is equal to total tiles.
+		if(flaggedMines == this.flagsPlaced && flaggedMines + this.numberRevealed == this.TOTAL_TILES) {
 			return true;
 		}
 		return false;
@@ -181,4 +190,16 @@ public class GameBoard {
 	 * @return int
 	 */
 	public int getCols() { return this.COLS; }
+
+	/**
+	 * Method for returning Tile object to use for data retrieval
+	 * @return Tile
+	 */
+	public Tile getTile(int row, int col) { return this.grid[row][col]; }
+
+	/**
+	 * Method for setting value of gameOver
+	 * @return void
+	 */
+	public void setGameOver(boolean gameOver) { this.gameOver = gameOver; }
 }

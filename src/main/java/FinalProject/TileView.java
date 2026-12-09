@@ -1,37 +1,78 @@
 package FinalProject;
 
-import javafx.scene.shape.Rectangle;
 import javafx.scene.image.*;
-import javafx.scene.text.Text;
-import javafx.scene.control.Button;
-import javafx.scene.layout.BackgroundFill;
-import javafx.scene.layout.Background;
+import javafx.scene.layout.StackPane;
+import javafx.scene.shape.Rectangle;
 import javafx.scene.paint.Color;
-import javafx.scene.layout.CornerRadii;
-import javafx.geometry.Insets;
+import javafx.scene.text.Text;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 
-public class TileView extends Button {
+public class TileView extends StackPane {
 	
 	//fields
+	private Rectangle background;
 	private int adjacentMines;
-	private ImageView flagIcon;
-	private final Image IMAGE = new Image(getClass().getResourceAsStream("/images/flag.svg"));
 	private int row;
 	private int col;
+	private Text text;
+	private Color[] numberColors = new Color[]{
+		Color.BLUE,
+		Color.GREEN,
+		Color.RED,
+		Color.DARKBLUE,
+		Color.DARKRED,
+		Color.TEAL,
+		Color.BLACK,
+		Color.GRAY
+	};
 
+	//Default constructor, takes row and col params to store as fields, sets style and creates ImageView
 	public TileView(int row, int col) {
 		this.row = row;
 		this.col = col;
+		background = new Rectangle();
+		background.setStroke(Color.DARKGRAY);
+		text = new Text();
+		text.setFont(Font.font("Cantrell", FontWeight.BOLD, 14));
 
-		flagIcon = new ImageView(IMAGE);
-		setStyle("-fx-background-color: #7D7D7D; -fx-border-color: #6D6D6D; -fx-border-width: 2px;");
+		getChildren().addAll(background, text);
 	}
 	
 	/**
 	 * Method for rendering tile to GUI
 	 * @return void
 	 */
-	public void render(Tile tile) {}
+	public void render(Tile tile) {
+		//If tile is not revealed:
+		if(!tile.isRevealed()) {
+			background.setFill(Color.LIGHTGRAY);
+			if(tile.isFlagged()) {
+				text.setText("flag");
+				text.setFill(Color.RED);
+			} else {
+				text.setText("");
+			}
+		}
+
+		//If tile is revealed and has a mine:
+		if(tile.isHasMine()) {
+			background.setFill(Color.TOMATO);
+			text.setText("bomb");
+			text.setFill(Color.BLACK);
+			return;
+		}
+
+		//If tile is revealed and no mine:
+		background.setFill(Color.WHITESMOKE);
+		int count = tile.getAdjacentMines();
+		if(count > 0 ) {
+			text.setText(String.valueOf(count));
+			text.setFill(numberColors[count]);	//pull color for numbering based on count of mines, stored in an array
+		} else {
+			text.setText("");	//blank for no adjacent mines
+		}
+	}
 
 	/**
 	 * Method for GameController to be able to easily assign number of adjacent mines to each tileview
