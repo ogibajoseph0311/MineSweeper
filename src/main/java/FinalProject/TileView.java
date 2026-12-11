@@ -32,9 +32,11 @@ public class TileView extends StackPane {
 		this.row = row;
 		this.col = col;
 		background = new Rectangle();
+		this.background.widthProperty().bind(widthProperty());
+		this.background.heightProperty().bind(heightProperty());
 		background.setStroke(Color.DARKGRAY);
 		text = new Text();
-		text.setFont(Font.font("Cantrell", FontWeight.BOLD, 14));
+		text.setFont(Font.font("JetBrains Mono", FontWeight.BOLD, 14));
 
 		getChildren().addAll(background, text);
 	}
@@ -46,31 +48,31 @@ public class TileView extends StackPane {
 	public void render(Tile tile) {
 		//If tile is not revealed:
 		if(!tile.isRevealed()) {
-			background.setFill(Color.LIGHTGRAY);
+			this.background.setFill(Color.LIGHTGRAY);
 			if(tile.isFlagged()) {
-				text.setText("flag");
-				text.setFill(Color.RED);
+				this.text.setText("flag");
+				this.text.setFill(Color.RED);
 			} else {
-				text.setText("");
+				this.text.setText("");
 			}
 		}
 
 		//If tile is revealed and has a mine:
 		if(tile.isHasMine()) {
-			background.setFill(Color.TOMATO);
-			text.setText("bomb");
-			text.setFill(Color.BLACK);
+			this.background.setFill(Color.TOMATO);
+			this.text.setText("bomb");
+			this.text.setFill(Color.BLACK);
 			return;
 		}
 
 		//If tile is revealed and no mine:
-		background.setFill(Color.WHITESMOKE);
+		this.background.setFill(Color.WHITESMOKE);
 		int count = tile.getAdjacentMines();
 		if(count > 0 ) {
-			text.setText(String.valueOf(count));
-			text.setFill(numberColors[count]);	//pull color for numbering based on count of mines, stored in an array
+			this.text.setText(String.valueOf(count));
+			this.text.setFill(numberColors[count]);	//pull color for numbering based on count of mines, stored in an array
 		} else {
-			text.setText("");	//blank for no adjacent mines
+			this.text.setText("");	//blank for no adjacent mines
 		}
 	}
 

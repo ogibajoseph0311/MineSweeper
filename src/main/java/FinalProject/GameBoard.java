@@ -94,8 +94,8 @@ public class GameBoard {
 	 */
 	public void placeFlag(int row, int col) {
 		//takes parameters to specify tile, sets tile's own flagged field as true, and updates flagsPlaced
-		grid[row][col].setFlag(true);
-		flagsPlaced++;
+		this.grid[row][col].setFlag(true);
+		this.flagsPlaced++;
 	}
 
 	/**

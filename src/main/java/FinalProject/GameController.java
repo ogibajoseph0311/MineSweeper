@@ -6,6 +6,10 @@ import javafx.animation.AnimationTimer;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.Pane;
 import javafx.scene.input.MouseButton;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.RowConstraints;
+import javafx.scene.layout.Priority;
 
 public class GameController {
 	
@@ -18,9 +22,9 @@ public class GameController {
 	private Label gameOverLabel;
 	private TileView[][] tileView;
 	private long startTime = 0;
-	private long elapsedToEnd;
 	private AnimationTimer timer;
 	private boolean firstClick = true;
+	private long lastDisplayedSecond;
 
 	//Default constructor, takes a gameboard parameter to tie it to game logic
 	public GameController(GameBoard gameBoard) {
@@ -28,42 +32,66 @@ public class GameController {
 		this.stackPane = new StackPane();
 		this.gridPane = new GridPane();
 		this.endPane = new Pane();
+		this.timerLabel = new Label();
 		int rows = gameBoard.getRows();
 		int cols = gameBoard.getCols();
 		this.tileView = new TileView[rows][cols];
+
+		//TileView layout constraints:
+		for(int r = 0; r < rows; r++) {
+			RowConstraints rc = new RowConstraints();
+			rc.setPercentHeight(100.0 / rows);
+			rc.setVgrow(Priority.ALWAYS);
+			this.gridPane.getRowConstraints().add(rc);
+		}
+		for(int c = 0; c < cols; c++) {
+			ColumnConstraints cc = new ColumnConstraints();
+			cc.setPercentWidth(100.0 / cols);
+			cc.setHgrow(Priority.ALWAYS);
+			this.gridPane.getColumnConstraints().add(cc);
+		}
+
+		//Creation of TileView grid
 		for(int r = 0; r < rows; r++) {
 			for(int c = 0; c < cols; c++) {
 				this.tileView[r][c] = new TileView(r, c);
-				this.tileView[r][c].prefWidthProperty().bind(this.gridPane.widthProperty().divide(cols));
-				this.tileView[r][c].prefHeightProperty().bind(this.gridPane.heightProperty().divide(rows));
+				this.tileView[r][c].setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
 
 				final int row = r;
 				final int col = c;
-				this.tileView[r][c].setOnMouseClicked(e -> {
-					if(e.getButton() == MouseButton.PRIMARY) { handleTileClick(row, col); }
-					if(e.getButton() == MouseButton.SECONDARY) { handleTileClick(row, col); }
+				this.tileView[r][c].setOnMouseClicked(e -> { handleTileClick(e, row, col);
 				});
 				this.gridPane.add(tileView[r][c], c, r);
 			}
 		}
 
-		this.stackPane.getChildren().add(gridPane);
+		this.endPane.getChildren().add(timerLabel);
+		this.stackPane.getChildren().addAll(endPane, gridPane);
 	}
 	
 	/**
 	 * Method for event handling player clicks
 	 * @return void
 	 */
-	public void handleTileClick(int row, int col) {
+	public void handleTileClick(MouseEvent e, int row, int col) {
 		//check to see if game is over to prevent further actions after such
-		if(gameBoard.getGameOver()) { return; }
+		if(this.gameBoard.getGameOver()) { return; }
 
 		//start timer on first click
-		if(firstClick) {
-			firstClick = false;
-			startTime = 0;
-			timer.start();
+		if(this.firstClick) {
+			this.firstClick = false;
+			this.startTime = 0;
+			startTimer();
 		}
+
+		if(e.getButton() == MouseButton.PRIMARY) {
+			this.gameBoard.revealTile(row, col);
+			if(this.gameBoard.getGameOver()) {
+				setGameOver(true);
+			}
+		}
+
+		if(e.getButton() == MouseButton.SECONDARY) { this.gameBoard.placeFlag(row, col); }
 
 		updateView();	//continue with tile rendering logic
 	}
@@ -91,10 +119,10 @@ public class GameController {
 	 * @return void
 	 */
 	public void updateView() {
-		for(int r = 0; r < gameBoard.getRows(); r++) {
-			for(int c = 0; c < gameBoard.getCols(); c++) {
-				Tile tile = gameBoard.getTile(r, c);
-				tileView[r][c].render(tile);
+		for(int r = 0; r < this.gameBoard.getRows(); r++) {
+			for(int c = 0; c < this.gameBoard.getCols(); c++) {
+				Tile tile = this.gameBoard.getTile(r, c);
+				this.tileView[r][c].render(tile);
 			}
 		}
 	}
@@ -118,16 +146,19 @@ public class GameController {
 	}
 
 	public void startTimer() {
-		this.timerLabel = new Label("0s");
+		this.lastDisplayedSecond = -1;
 		this.timer = new AnimationTimer() {
 			@Override
 			public void handle(long now) {
 				if(startTime == 0) { startTime = now; }
-				long totalNanos = elapsedToEnd + (now - startTime);
-				double seconds = totalNanos / 1_000_000_000.0;
+				long elapsedSeconds = (now - startTime) / 1_000_000_000L;
 
-				timerLabel.setText(String.format("%.2f s", seconds));
+				if(elapsedSeconds != lastDisplayedSecond) {
+					lastDisplayedSecond = elapsedSeconds;
+					timerLabel.setText(String.format("%03d", elapsedSeconds));
+				}
 			}
 		};
+		this.timer.start();
 	}
 }
