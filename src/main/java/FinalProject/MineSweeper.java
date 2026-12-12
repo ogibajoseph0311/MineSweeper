@@ -4,7 +4,7 @@ import javafx.application.Application;
 import javafx.stage.Stage;
 import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.GridPane;
+import javafx.scene.layout.StackPane;
 
 public class MineSweeper extends Application {
 	@Override
@@ -12,10 +12,10 @@ public class MineSweeper extends Application {
 		
 		GameBoard gameBoard = new GameBoard();
 		GameController gameController = new GameController(gameBoard);
-		GridPane gridPane = gameController.getGridPane();
+		StackPane stackPane = gameController.getStackPane();
 
 		BorderPane pane = new BorderPane();
-		pane.setCenter(gridPane);
+		pane.setCenter(stackPane);
 
 		Scene scene = new Scene(pane, 500, 250);
 		primaryStage.setTitle("MineSweeper");
