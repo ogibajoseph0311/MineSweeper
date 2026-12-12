@@ -11,12 +11,12 @@ public class GameBoard {
 	private boolean gameOver;
 	private int flagsPlaced;
 	private int numberRevealed;
+	private boolean minesPlaced;
 
-	//Default constructor, inits board, places mines, sets counts for all Tiles
+	//Default constructor initializes the board. Mines are placed on the first reveal
+	//so the first click is guaranteed to be safe.
 	public GameBoard() {
 		initializeBoard();
-		placeMines();
-		setCountAdjacentMines();
 	}
 	
 	/**
@@ -24,6 +24,7 @@ public class GameBoard {
 	 * @return void
 	 */
 	public void initializeBoard() {
+		this.minesPlaced = false;
 		//loop through grid array to initialize each Tile, so we can access its own functionality for easier management
 		for(int r = 0; r < this.ROWS; r++) {
 			for(int c = 0; c < this.COLS; c++) {
@@ -33,19 +34,41 @@ public class GameBoard {
 	}
 
 	/**
-	 * Places mines in gameboard utilizing random numbers as row and col values
+	 * Places mines in gameboard utilizing random numbers as row and col values.
+	 * The 3x3 area around the first clicked tile is left clear so the first click
+	 * always opens a safe region.
 	 * @return void
 	 */
-	public void placeMines() {
-		for(int i = 0; i < MINE_COUNT; i++) {
-			int r1 = (int) (Math.random() * 9);
-			int r2 = (int) (Math.random() * 9);
-			if(grid[r1][r2].isHasMine()) {
+	public void placeMines(int safeRow, int safeCol) {
+		int placed = 0;
+		while(placed < MINE_COUNT) {
+			int r = (int) (Math.random() * ROWS);
+			int c = (int) (Math.random() * COLS);
+
+			//Do not place a mine in the first-clicked tile or any of its neighbors
+			if(Math.abs(r - safeRow) <= 1 && Math.abs(c - safeCol) <= 1) {
 				continue;
-			} else {
-				grid[r1][r2].setHasMine(true);
 			}
+			//Do not place more than one mine on the same tile
+			if(grid[r][c].isHasMine()) {
+				continue;
+			}
+
+			grid[r][c].setHasMine(true);
+			placed++;
 		}
+	}
+
+	/**
+	 * Places mines and calculates adjacent mine counts once, before the first reveal.
+	 * @return void
+	 */
+	private void ensureMinesPlaced(int safeRow, int safeCol) {
+		if(this.minesPlaced) { return; }
+
+		placeMines(safeRow, safeCol);
+		setCountAdjacentMines();
+		this.minesPlaced = true;
 	}
 
 	/**
@@ -53,10 +76,19 @@ public class GameBoard {
 	 * @return void
 	 */
 	public void revealTile(int row, int col) {
-		//Checks for bounds, revealed status, and flagged status
-		if(!isValid(row, col) || grid[row][col].isRevealed() || grid[row][col].isFlagged()) {
+		//Checks for bounds before touching the grid
+		if(!isValid(row, col)) {
 			return;
 		}
+
+		//Checks for revealed status and flagged status
+		if(grid[row][col].isRevealed() || grid[row][col].isFlagged()) {
+			return;
+		}
+
+		//Place mines around the first successfully revealed tile so it cannot be a mine
+		ensureMinesPlaced(row, col);
+
 		//gameOver if mine
 		if(grid[row][col].isHasMine()) {
 			this.gameOver = true;

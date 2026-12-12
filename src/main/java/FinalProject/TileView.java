@@ -34,6 +34,10 @@ public class TileView extends StackPane {
 		background = new Rectangle();
 		this.background.widthProperty().bind(widthProperty());
 		this.background.heightProperty().bind(heightProperty());
+		// Keep the background out of the layout calculation. Its size is bound to
+		// this StackPane's size, so leaving it managed makes its preferred size
+		// feed back into the tile/grid layout and the grid grows every pulse.
+		this.background.setManaged(false);	//OpenCode generated solution for endless sizing loop
 		background.setStroke(Color.DARKGRAY);
 		text = new Text();
 		text.setFont(Font.font("JetBrains Mono", FontWeight.BOLD, 14));
@@ -55,6 +59,7 @@ public class TileView extends StackPane {
 			} else {
 				this.text.setText("");
 			}
+			return;
 		}
 
 		//If tile is revealed and has a mine:

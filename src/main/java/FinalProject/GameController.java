@@ -10,6 +10,7 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.RowConstraints;
 import javafx.scene.layout.Priority;
+import javafx.scene.Node;
 
 public class GameController {
 	
@@ -59,8 +60,7 @@ public class GameController {
 
 				final int row = r;
 				final int col = c;
-				this.tileView[r][c].setOnMouseClicked(e -> { handleTileClick(e, row, col);
-				});
+				this.tileView[r][c].setOnMouseClicked(this::handleTileClick);
 				this.gridPane.add(tileView[r][c], c, r);
 			}
 		}
@@ -73,7 +73,7 @@ public class GameController {
 	 * Method for event handling player clicks
 	 * @return void
 	 */
-	public void handleTileClick(MouseEvent e, int row, int col) {
+	public void handleTileClick(MouseEvent e) {
 		//check to see if game is over to prevent further actions after such
 		if(this.gameBoard.getGameOver()) { return; }
 
@@ -83,6 +83,13 @@ public class GameController {
 			this.startTime = 0;
 			startTimer();
 		}
+
+		Node clickedNode = (Node) (e.getSource());
+		Integer r = GridPane.getRowIndex(clickedNode);
+		Integer c = GridPane.getColumnIndex(clickedNode);
+
+		int row = (r == null) ? 0 : r;
+		int col = (c == null) ? 0 : c;
 
 		if(e.getButton() == MouseButton.PRIMARY) {
 			this.gameBoard.revealTile(row, col);
@@ -105,13 +112,14 @@ public class GameController {
 		if(timer != null) { timer.stop(); }	//ensure timer is stopped when gameOver is true
 
 		//Display logic for win or loss
+		gameOverLabel = new Label();
 		if(gameBoard.validateWin()) {
 			this.gameOverLabel.setText("Game Over! You Won!");
 		} else {
 			this.gameOverLabel.setText("Game Over! You Lost!");
 		}
 
-		this.stackPane.getChildren().add(this.endPane);
+		this.endPane.getChildren().add(gameOverLabel);
 	}
 
 	/**
