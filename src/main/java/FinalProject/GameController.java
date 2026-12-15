@@ -1,5 +1,6 @@
 package FinalProject;
 
+import javafx.scene.Scene;
 import javafx.scene.layout.GridPane;
 import javafx.scene.control.Label;
 import javafx.animation.AnimationTimer;
@@ -18,6 +19,9 @@ import javafx.scene.layout.HBox;
 import javafx.scene.text.Text;
 import javafx.geometry.Pos;
 import javafx.scene.layout.Region;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.input.KeyCode;
+import javafx.application.Platform;
 
 public class GameController {
 	
@@ -34,6 +38,7 @@ public class GameController {
 	private boolean firstClick = true;
 	private long lastDisplayedSecond;
 	private HBox options;
+	private Scene scene;
 
 	//Default constructor, takes a gameboard parameter to tie it to game logic
 	public GameController(GameBoard gameBoard) {
@@ -153,8 +158,7 @@ public class GameController {
 		this.options.layoutXProperty().bind(
 			this.endPane.widthProperty().subtract(this.options.widthProperty()).divide(2));
 		this.options.layoutYProperty().bind(
-			this.endPane.heightProperty().subtract(this.options.heightProperty()).divide(2).add(this.gameOverLabel.heightProperty()));		
-		this.options.setMinWidth(this.gameOverLabel.getWidth());
+			this.endPane.heightProperty().subtract(this.options.heightProperty()).divide(2).add(this.gameOverLabel.heightProperty()));
 
 		//Creating restart option
 		Text restart = new Text("[R] Restart");
@@ -167,15 +171,32 @@ public class GameController {
 		exit.setStrokeWidth(2);
 
 		Region spacer = new Region();
-		spacer.setMinWidth(this.gameOverLabel.getWidth());
-		spacer.setPrefWidth(this.gameOverLabel.getWidth());
+		//bind spacer width to a fraction of the gameOverLabel width property 
+		//with live binding
+		spacer.prefWidthProperty().bind(this.gameOverLabel.widthProperty().multiply(0.25));
+		//setting minimum width bound to the endPane widthProperty
+		spacer.minWidthProperty().bind(this.endPane.widthProperty().multiply(0.05));
 		HBox.setHgrow(spacer, Priority.ALWAYS);
 
-		//Adding two text objects to hbox, spacing them evenly
+		//Adding two text objects to hbox
 		this.options.getChildren().addAll(exit, spacer, restart);
-		this.options.setAlignment(Pos.CENTER);
 
+		//Add all nodes to create final end game overlay
 		this.endPane.getChildren().addAll(bg, this.gameOverLabel, this.options);
+	}
+
+	/**
+	 * Method for handling R and ESC keypressed for end game choices
+	 * @return void
+	 */
+	public void handleKeyPressed(KeyEvent event) {
+		//If key pressed is R and game is over, reset game
+		if(event.getCode() == KeyCode.R && this.gameBoard.getGameOver()) { reset(); }
+
+		if(event.getCode() == KeyCode.ESCAPE && this.gameBoard.getGameOver()) { Platform.exit(); }
+
+		//ensuring no follow on events are handled
+		event.consume();
 	}
 
 	/**
@@ -197,12 +218,14 @@ public class GameController {
 	 */
 	public void reset() {
 		if(this.timer != null) { this.timer.stop(); }
-		gameBoard.setGameOver(false);
+		this.gameBoard.setGameOver(false);
 		this.firstClick = true;
 		this.startTime = 0;
 		this.timerLabel.setText("0");
 
 		updateView();
+
+		System.out.println("exit code 0");
 	}
 
 	public GridPane getGridPane() {
@@ -228,5 +251,15 @@ public class GameController {
 			}
 		};
 		this.timer.start();
+	}
+
+	/**
+	 * Method for handling end game keypresses
+	 * @return void
+	 */
+	public void setHandler(Scene scene) {
+		this.scene = scene;
+
+		this.scene.setOnKeyPressed(this::handleKeyPressed);
 	}
 }

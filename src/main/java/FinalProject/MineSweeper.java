@@ -21,5 +21,7 @@ public class MineSweeper extends Application {
 		primaryStage.setTitle("MineSweeper");
 		primaryStage.setScene(scene);
 		primaryStage.show();
+
+		gameController.setHandler(scene);
 	}
 }
