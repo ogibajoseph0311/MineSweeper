@@ -37,7 +37,8 @@ public class TileView extends StackPane {
 		// Keep the background out of the layout calculation. Its size is bound to
 		// this StackPane's size, so leaving it managed makes its preferred size
 		// feed back into the tile/grid layout and the grid grows every pulse.
-		this.background.setManaged(false);	//OpenCode generated solution for endless sizing loop
+		//OpenCode generated solution for endless sizing loop
+		this.background.setManaged(false);
 		background.setStroke(Color.DARKGRAY);
 		text = new Text();
 		text.setFont(Font.font("JetBrains Mono", FontWeight.BOLD, 14));
@@ -75,7 +76,8 @@ public class TileView extends StackPane {
 		int count = tile.getAdjacentMines();
 		if(count > 0 ) {
 			this.text.setText(String.valueOf(count));
-			this.text.setFill(numberColors[count]);	//pull color for numbering based on count of mines, stored in an array
+			//pull color for numbering based on count of mines, stored in an array
+			this.text.setFill(numberColors[count]);
 		} else {
 			this.text.setText("");	//blank for no adjacent mines
 		}
@@ -100,5 +102,4 @@ public class TileView extends StackPane {
 	 * @return int
 	 */
 	public int getCol() { return this.col; }
-
 }

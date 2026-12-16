@@ -27,7 +27,7 @@ public class GameBoard {
 		//loop through grid array to initialize each Tile, so we can access its own functionality for easier management
 		for(int r = 0; r < this.ROWS; r++) {
 			for(int c = 0; c < this.COLS; c++) {
-				grid[r][c] = new Tile(r, c);
+				this.grid[r][c] = new Tile(r, c);
 			}
 		}
 	}
@@ -36,6 +36,7 @@ public class GameBoard {
 	 * Places mines in gameboard utilizing random numbers as row and col values.
 	 * The 3x3 area around the first clicked tile is left clear so the first click
 	 * always opens a safe region.
+	 * @author OpenCode
 	 * @return void
 	 */
 	public void placeMines(int safeRow, int safeCol) {
@@ -60,6 +61,7 @@ public class GameBoard {
 
 	/**
 	 * Places mines and calculates adjacent mine counts once, before the first reveal.
+	 * @author OpenCode
 	 * @return void
 	 */
 	private void ensureMinesPlaced(int safeRow, int safeCol) {
@@ -124,9 +126,16 @@ public class GameBoard {
 	 * @return void
 	 */
 	public void placeFlag(int row, int col) {
-		//takes parameters to specify tile, sets tile's own flagged field as true, and updates flagsPlaced
-		this.grid[row][col].setFlag(true);
-		this.flagsPlaced++;
+		//check if flag is already there or not
+		if(this.grid[row][col].isFlagged()) {
+			this.grid[row][col].setFlag(false);
+			this.flagsPlaced--;
+		} else {
+			//takes parameters to specify tile, sets tile's own flagged field as true, and updates flagsPlaced
+			this.grid[row][col].setFlag(true);
+			this.flagsPlaced++;
+
+		}
 	}
 
 	/**
@@ -228,4 +237,15 @@ public class GameBoard {
 	 * @return void
 	 */
 	public void setGameOver(boolean gameOver) { this.gameOver = gameOver; }
+
+	/**
+	 * Method for resetting gameBoard
+	 * @return void
+	 */
+	public void reset() {
+		//reset game logic and initialize new board
+		this.gameOver = false;
+		this.flagsPlaced = 0;
+		initializeBoard();
+	}
 }
