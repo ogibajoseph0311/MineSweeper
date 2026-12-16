@@ -12,6 +12,8 @@ public class TileView extends StackPane {
 	
 	//fields
 	private Rectangle background;
+	private Image flag;
+	private ImageView flagView;
 	private int adjacentMines;
 	private int row;
 	private int col;
@@ -55,10 +57,30 @@ public class TileView extends StackPane {
 		if(!tile.isRevealed()) {
 			this.background.setFill(Color.LIGHTGRAY);
 			if(tile.isFlagged()) {
-				this.text.setText("flag");
-				this.text.setFill(Color.RED);
+				//create new image only if flagged to prevent 
+				//heavy resource utilization of doing it inside 
+				//the constructor 
+				this.flag = new Image(getClass().getResourceAsStream("/images/flag.png"));
+				//now create the imageview to display it
+				this.flagView = new ImageView(this.flag);
+
+				//ensure image sizing and limits are appropriate
+				//first, ensure ratio preservation
+				this.flagView.setPreserveRatio(true);
+				//now bind dimensions of flagView to container with a
+				//multiplier to ensure it is not too large
+				this.flagView.fitWidthProperty().bind(widthProperty().multiply(0.85));
+				this.flagView.fitHeightProperty().bind(heightProperty().multiply(0.85));
+
+				//ensure this new node does not register any clicks
+				this.flagView.setMouseTransparent(true);
+
+				//finally, ensure to add the imageview to children
+				getChildren().add(this.flagView);
+				// this.text.setText("flag");
+				// this.text.setFill(Color.RED);
 			} else {
-				this.text.setText("");
+				getChildren().remove(this.flagView);
 			}
 			return;
 		}
